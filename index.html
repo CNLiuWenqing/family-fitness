@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d6fd0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>家庭健身打卡</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+  :root{
+    --bg:#f3f7fc; --card:#ffffff; --line:#e2ecf6; --ink:#12263a; --sub:#6b8199;
+    --brand:#1d6fd0; --brand-2:#3f8ce0; --soft:#e8f2fd; --ok:#18926a; --warn:#c9752b;
+    --shadow:0 1px 2px rgba(18,38,58,.04), 0 8px 24px rgba(18,38,58,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font:15px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    font-variant-numeric:tabular-nums;
+  }
+  .app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:88px;background:var(--bg)}
+  header{
+    position:sticky;top:0;z-index:20;
+    background:linear-gradient(180deg,#e9f3fd 0%,rgba(233,243,253,.92) 70%,rgba(243,247,252,.85) 100%);
+    backdrop-filter:saturate(160%) blur(12px);
+    border-bottom:1px solid rgba(226,236,246,.7);
+    padding:14px 18px 12px;
+  }
+  .head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .logo{display:flex;align-items:center;gap:9px;min-width:0}
+  .logo-mark{
+    width:32px;height:32px;border-radius:10px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--brand),#57a3ee);
+    display:grid;place-items:center;color:#fff;font-size:16px;
+    box-shadow:0 4px 12px rgba(29,111,208,.28)
+  }
+  h1{font-size:17px;margin:0;letter-spacing:.2px}
+  .sub{font-size:11.5px;color:var(--sub);margin-top:1px}
+  .head-right{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+  .sync-pill{
+    display:flex;align-items:center;gap:5px;border:1px solid var(--line);background:#fff;
+    border-radius:999px;padding:5px 10px;font-size:11px;color:var(--sub);cursor:pointer;font-family:inherit
+  }
+  .sync-pill i{width:7px;height:7px;border-radius:50%;display:block}
+  .sync-pill.ok i{background:var(--ok)}
+  .sync-pill.busy i{background:var(--brand)}
+  .sync-pill.pend i{background:var(--warn)}
+  .sync-pill.off i{background:#9aabbd}
+  .member-btn{
+    display:flex;align-items:center;gap:7px;border:1px solid var(--line);background:#fff;
+    border-radius:999px;padding:7px 12px;font-size:12.5px;color:var(--ink);cursor:pointer;font-family:inherit;
+    box-shadow:0 1px 2px rgba(18,38,58,.04)
+  }
+  main{padding:14px 16px 0}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);padding:15px;margin-bottom:12px
+  }
+  .card-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .card-title h2{font-size:14px;margin:0;font-weight:600;letter-spacing:.2px}
+  .card-title .hint{font-size:11.5px;color:var(--sub)}
+
+  .datebar{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;padding:0 2px}
+  .datebar .d{font-size:13px;color:var(--sub)}
+  .datebar .d b{color:var(--ink);font-weight:600;font-size:14px;margin-right:6px}
+  .nav-btns{display:flex;gap:6px}
+  .icon-btn{
+    width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    color:var(--sub);cursor:pointer;display:grid;place-items:center;font-size:13px
+  }
+  .icon-btn:active{background:var(--soft)}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 12px 11px;
+    box-shadow:var(--shadow)
+  }
+  .stat .k{font-size:11px;color:var(--sub);letter-spacing:.3px}
+  .stat .v{font-size:22px;font-weight:650;letter-spacing:-.4px;margin-top:2px;line-height:1.15}
+  .stat .v small{font-size:11px;font-weight:500;color:var(--sub);margin-left:2px}
+  .stat.hl{background:linear-gradient(160deg,#1d6fd0,#3f8ce0);border-color:transparent;color:#fff}
+  .stat.hl .k{color:rgba(255,255,255,.78)}
+  .stat.hl .v small{color:rgba(255,255,255,.8)}
+
+  .seg{display:flex;background:#eef4fb;border-radius:11px;padding:3px;gap:3px;margin-bottom:14px}
+  .seg button{
+    flex:1;border:0;background:transparent;border-radius:9px;padding:8px 4px;font-size:13px;
+    color:var(--sub);cursor:pointer;font-family:inherit
+  }
+  .seg button.on{background:#fff;color:var(--brand);font-weight:600;box-shadow:0 1px 3px rgba(18,38,58,.1)}
+
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .chip{
+    border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;
+    color:#40586f;cursor:pointer;font-family:inherit
+  }
+  .chip.on{background:var(--soft);border-color:#b9d8f7;color:var(--brand);font-weight:600}
+
+  .fields{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px}
+  .fields.two{grid-template-columns:repeat(2,1fr)}
+  .fields.one{grid-template-columns:1fr}
+  .f label{display:block;font-size:11px;color:var(--sub);margin-bottom:4px;letter-spacing:.2px}
+  .f input,.f select{
+    width:100%;border:1px solid var(--line);background:#fbfdff;border-radius:10px;
+    padding:10px 10px;font-size:15px;font-family:inherit;color:var(--ink);outline:none;
+    appearance:none;-webkit-appearance:none
+  }
+  .f input:focus,.f select:focus{border-color:#9ec9f2;background:#fff;box-shadow:0 0 0 3px rgba(29,111,208,.09)}
+  .calc{font-size:12px;color:var(--sub);margin:-4px 0 12px}
+  .calc b{color:var(--brand);font-weight:650}
+  .btn{
+    width:100%;border:0;border-radius:12px;padding:13px;font-size:14.5px;font-weight:600;
+    background:var(--brand);color:#fff;cursor:pointer;font-family:inherit;
+    box-shadow:0 6px 16px rgba(29,111,208,.22)
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn:disabled{opacity:.6}
+  .btn.ghost{background:#fff;color:var(--brand);border:1px solid #cfe3f9;box-shadow:none}
+  .btn.danger{background:#fff;color:#b4483f;border:1px solid #f0d5d2;box-shadow:none}
+
+  .rec{display:flex;align-items:center;gap:11px;padding:11px 0;border-bottom:1px solid #f0f5fa}
+  .rec:last-child{border-bottom:0;padding-bottom:2px}
+  .rec .ic{
+    width:36px;height:36px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+    font-size:15px;background:var(--soft)
+  }
+  .rec .ic.cardio{background:#e6f6ef}
+  .rec .ic.weight{background:#fdf0e6}
+  .rec .main{flex:1;min-width:0}
+  .rec .t1{font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .rec .t2{font-size:11.5px;color:var(--sub);margin-top:1px}
+  .rec .del{border:0;background:transparent;color:#c3d1de;font-size:16px;cursor:pointer;padding:4px 2px}
+  .rec .del:active{color:#b4483f}
+  .who{font-size:10.5px;color:var(--brand);background:var(--soft);border-radius:5px;padding:1px 5px;margin-left:5px;font-weight:500}
+
+  .empty{text-align:center;padding:22px 10px;color:var(--sub);font-size:12.5px}
+  .empty .big{font-size:26px;opacity:.5;margin-bottom:6px}
+
+  .chart{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;height:132px;padding-top:8px}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:5px}
+  .bar-v{font-size:9.5px;color:var(--sub);line-height:1}
+  .bar{width:100%;max-width:26px;border-radius:6px 6px 3px 3px;background:#dbe9f8;min-height:2px;transition:height .35s ease}
+  .bar.has{background:linear-gradient(180deg,#4a95e6,#1d6fd0)}
+  .bar.today{background:linear-gradient(180deg,#1d6fd0,#0f4f9c)}
+  .bar-x{font-size:10px;color:var(--sub)}
+  .bar-x.on{color:var(--brand);font-weight:600}
+
+  .rank{display:flex;align-items:center;gap:10px;padding:9px 0}
+  .rank .no{width:20px;font-size:12px;color:var(--sub);text-align:center;font-weight:600}
+  .rank .no.top{color:var(--brand)}
+  .rank .nm{flex:1;font-size:13.5px}
+  .rank .nm small{color:var(--sub);font-size:11px;margin-left:6px}
+  .rank .val{font-size:13px;font-weight:650}
+  .rank .val small{font-size:10.5px;color:var(--sub);font-weight:400;margin-left:2px}
+  .track{height:6px;border-radius:99px;background:#eef4fb;overflow:hidden;margin-top:5px}
+  .track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#6faeee,#1d6fd0)}
+
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #f0f5fa;font-size:13.5px}
+  .row:last-child{border-bottom:0}
+  .row .lbl{color:var(--ink);min-width:0}
+  .row .lbl small{display:block;color:var(--sub);font-size:11px;margin-top:1px}
+  .row .act{color:var(--brand);font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex:0 0 auto}
+  .row .act.red{color:#b4483f}
+  .bigcode{font-size:20px;font-weight:700;letter-spacing:3px;color:var(--brand)}
+
+  .sync{
+    display:flex;gap:11px;align-items:flex-start;background:linear-gradient(160deg,#eef6ff,#e6f1fd);
+    border:1px solid #d5e7fa;border-radius:14px;padding:13px;margin-bottom:12px
+  }
+  .sync .dot{width:8px;height:8px;border-radius:50%;background:var(--warn);margin-top:6px;flex:0 0 auto}
+  .sync .dot.ok{background:var(--ok)}
+  .sync .txt{font-size:12px;color:#40586f;line-height:1.6}
+  .sync .txt b{display:block;font-size:12.5px;color:var(--ink);margin-bottom:2px}
+
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:30;
+    max-width:520px;margin:0 auto;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(14px);
+    border-top:1px solid var(--line);
+    display:flex;padding:7px 8px calc(7px + env(safe-area-inset-bottom))
+  }
+  .tabbar button{
+    flex:1;border:0;background:transparent;padding:5px 0 3px;cursor:pointer;font-family:inherit;
+    color:#9aabbd;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px
+  }
+  .tabbar button .ti{font-size:18px;line-height:1}
+  .tabbar button.on{color:var(--brand);font-weight:600}
+
+  .toast{
+    position:fixed;left:50%;bottom:96px;transform:translate(-50%,14px);
+    background:rgba(18,38,58,.92);color:#fff;font-size:13px;padding:9px 16px;border-radius:99px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:60;white-space:nowrap;max-width:86vw
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .sheet-mask{
+    position:fixed;inset:0;background:rgba(18,38,58,.35);z-index:50;opacity:0;pointer-events:none;transition:.2s
+  }
+  .sheet-mask.show{opacity:1;pointer-events:auto}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:51;max-width:520px;margin:0 auto;
+    background:#fff;border-radius:20px 20px 0 0;padding:18px 18px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(102%);visibility:hidden;
+    transition:transform .26s cubic-bezier(.3,.8,.4,1), visibility .26s
+  }
+  .sheet.show{transform:translateY(0);visibility:visible}
+  .sheet h3{font-size:15px;margin:0 0 12px}
+
+  /* 初始化引导页 */
+  .setup-wrap{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:28px 22px 40px}
+  .setup{max-width:400px;width:100%;margin:0 auto;text-align:center}
+  .setup-logo{
+    width:72px;height:72px;border-radius:22px;
+    background:linear-gradient(135deg,#1d6fd0,#57a3ee);
+    display:grid;place-items:center;color:#fff;font-size:34px;margin:0 auto 14px;
+    box-shadow:0 12px 30px rgba(29,111,208,.3)
+  }
+  .setup h1{font-size:22px;margin:0 0 6px}
+  .setup-tag{font-size:12.5px;color:var(--sub);margin:0 0 18px}
+  .setup .card{text-align:left;margin-bottom:12px}
+  .check{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#40586f;margin:10px 0 14px;cursor:pointer}
+  .check input{width:16px;height:16px;accent-color:#1d6fd0;flex:0 0 auto}
+  .setup-foot{font-size:11px;color:#9aabbd;margin-top:16px;line-height:1.7;text-align:center}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <header id="appHeader">
+    <div class="head-row">
+      <div class="logo">
+        <div class="logo-mark">&#9650;</div>
+        <div>
+          <h1>家庭健身打卡</h1>
+          <div class="sub" id="subline">今天 · 一起练</div>
+        </div>
+      </div>
+      <div class="head-right">
+        <button class="sync-pill ok" id="syncPill" onclick="syncNow()" style="display:none"><i></i><span>已同步</span></button>
+        <button class="member-btn" id="memberBtn">
+          <span style="color:#8ba0b5;font-size:11.5px">记录人</span>
+          <span id="curName" style="font-weight:600">我</span>
+          <span style="color:#9aabbd;font-size:10px">&#9662;</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main id="view"></main>
+</div>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="log" class="on"><span class="ti">&#43;</span>记录</button>
+  <button data-tab="board"><span class="ti">&#9636;</span>看板</button>
+  <button data-tab="me"><span class="ti">&#9679;</span>我的</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+<div class="sheet-mask" id="mask"></div>
+<div class="sheet" id="sheet"></div>
+
+<script>
+/* ============================================================
+   家庭健身打卡 v0.2 · 云端同步版（单文件）
+   - 本机 localStorage 优先写入，云端（Supabase）自动双向同步
+   - 安全模型：行级安全按"家庭码"隔离，凭码读写，无码一律拒绝
+   - publishable key 按 Supabase 设计可公开暴露，配合行级安全使用
+   ============================================================ */
+
+const CFG = {
+  URL: 'https://uimckxvaksmlvxrrtsvk.supabase.co',
+  KEY: 'sb_publishable_Aw3l92KsP32XLeK1xr0Hag_J6-zmXjg'
+};
+const API = new URLSearchParams(location.search).get('api') || CFG.URL; // 调试用：?api= 可指向本地模拟服务
+
+const LSK = 'familyfit.v2';
+const EXERCISES = ['深蹲','卧推','硬拉','引体向上','肩推','划船','腿举','弯举'];
+const CARDIOS = ['跑步','快走','骑行','跳绳','游泳','爬楼'];
+const ABC = '23456789abcdefghjkmnpqrstuvwxyz';
+
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (s,n)=>{ const d=parse(s); d.setDate(d.getDate()+n); return ymd(d); };
+const weekStart = s => { const d=parse(s); const w=(d.getDay()+6)%7; d.setDate(d.getDate()-w); return ymd(d); };
+const WD = ['一','二','三','四','五','六','日'];
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const genCode = () => Array.from({length:6},()=>ABC[Math.floor(Math.random()*ABC.length)]).join('');
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function loadState(){
+  let s=null;
+  try{ s=JSON.parse(localStorage.getItem(LSK)||'null'); }catch(e){}
+  if(!s||typeof s!=='object') s={};
+  const d={
+    mode:s.mode||'', code:s.code||'', me:s.me||'',
+    members:Array.isArray(s.members)?s.members:[],
+    records:Array.isArray(s.records)?s.records:[],
+    dirtyR:s.dirtyR||{}, dirtyM:s.dirtyM||{},
+    wm:s.wm||0, lastSync:s.lastSync||0,
+    current:s.current||'', online:s.online!==false
+  };
+  if(!d.current) d.current = d.me || (d.members[0] && d.members[0].id) || '';
+  return d;
+}
+function save(){ try{ localStorage.setItem(LSK, JSON.stringify(S)); }catch(e){} }
+
+let S = loadState();
+let U = { tab:'log', date:ymd(new Date()), type:'strength', ex:'深蹲', cardio:'跑步',
+          setupForce:false, suAction:'create', busy:false };
+
+/* ---------- 云端 REST ---------- */
+function apiHeaders(extra, code){
+  const h = {
+    'apikey': CFG.KEY,
+    'Authorization': 'Bearer ' + CFG.KEY,
+    'Content-Type': 'application/json',
+    'x-family-code': (code || S.code || '').trim().toLowerCase()
+  };
+  if(extra) Object.assign(h, extra);
+  return h;
+}
+async function apiGet(table, params, code){
+  const qs = new URLSearchParams(params||{}).toString();
+  const res = await fetch(`${API}/rest/v1/${table}${qs?'?'+qs:''}`, { headers: apiHeaders(null, code) });
+  let dateMs = 0;
+  try{ const d = res.headers.get('date'); if(d) dateMs = Date.parse(d); }catch(e){}
+  if(!res.ok){
+    let m = 'HTTP ' + res.status;
+    try{ const j = await res.json(); if(j.message) m = j.message; }catch(e){}
+    throw new Error(m);
+  }
+  const rows = await res.json();
+  return { rows, dateMs };
+}
+async function apiUpsert(table, rows, code){
+  if(!rows || !rows.length) return;
+  const conflict = table === 'families' ? 'code' : 'id';
+  const res = await fetch(`${API}/rest/v1/${table}?on_conflict=${conflict}`, {
+    method:'POST',
+    headers: apiHeaders({'Prefer':'resolution=merge-duplicates,return=minimal'}, code),
+    body: JSON.stringify(rows)
+  });
+  if(!res.ok){
+    let m = 'HTTP ' + res.status;
+    try{ const j = await res.json(); if(j.message) m = j.message; }catch(e){}
+    throw new Error(m);
+  }
+}
+
+/* ---------- 同步引擎：本机优先，双向合并 ---------- */
+let syncing=false, syncTimer=null, cloudTimer=null;
+
+function pendingCount(){ return Object.keys(S.dirtyR).length + Object.keys(S.dirtyM).length; }
+
+function scheduleSync(delay){
+  if(S.mode!=='cloud') return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(syncNow, delay==null ? 1500 : delay);
+}
+async function syncNow(){
+  if(S.mode!=='cloud' || !S.code || syncing) return;
+  syncing = true; updateSyncPill();
+  try{
+    const params = { select:'*', order:'updated_at.desc', limit:1000 };
+    if(S.wm>0) params['updated_at'] = 'gt.' + Math.max(0, S.wm-3000);
+    const [R, M] = await Promise.all([ apiGet('records', params), apiGet('members', params) ]);
+    const changed = mergeTable('records', R.rows, 'dirtyR') + mergeTable('members', M.rows, 'dirtyM');
+    const mark = Math.max(R.dateMs||0, M.dateMs||0) - 3000;
+    if(mark > S.wm) S.wm = mark;
+    S.lastSync = Date.now(); S.online = true;
+    const dr = S.records.filter(r => S.dirtyR[r.id]);
+    if(dr.length){ await apiUpsert('records', dr); dr.forEach(r => delete S.dirtyR[r.id]); }
+    const dm = S.members.filter(m => S.dirtyM[m.id]);
+    if(dm.length){ await apiUpsert('members', dm); dm.forEach(m => delete S.dirtyM[m.id]); }
+    save();
+    if(changed) safeRender(); else updateSyncPill();
+  }catch(e){
+    S.online = false; save(); updateSyncPill();
+  }finally{
+    syncing = false; updateSyncPill();
+  }
+}
+function mergeTable(key, rows, dirtyKey){
+  let changed = 0;
+  const arr = S[key];
+  for(const r of rows){
+    if(!r || !r.id) continue;
+    const i = arr.findIndex(x => x.id === r.id);
+    if(i < 0){ arr.push(r); changed++; continue; }
+    const cur = arr[i];
+    if((r.updated_at||0) >= (cur.updated_at||0)){
+      if(JSON.stringify(r) !== JSON.stringify(cur)) changed++;
+      arr[i] = r;
+      delete S[dirtyKey][r.id];
+    }
+  }
+  return changed;
+}
+function safeRender(){
+  const ae = document.activeElement;
+  if(ae && (ae.tagName==='INPUT' || ae.tagName==='SELECT' || ae.tagName==='TEXTAREA')){
+    ae.addEventListener('blur', ()=>{ if(!U.busy) render(); }, {once:true});
+  } else render();
+}
+function startCloudLoop(){
+  if(cloudTimer) return;
+  cloudTimer = setInterval(()=>{ if(!document.hidden) syncNow(); }, 90000);
+  window.addEventListener('online', ()=>scheduleSync(500));
+  document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) scheduleSync(300); });
+}
+function updateSyncPill(){
+  const el = document.getElementById('syncPill');
+  if(!el) return;
+  if(S.mode!=='cloud'){ el.style.display='none'; return; }
+  el.style.display='flex';
+  const n = pendingCount();
+  let cls='ok', txt='已同步';
+  if(syncing){ cls='busy'; txt='同步中'; }
+  else if(!S.online){ cls='off'; txt = n ? `离线·${n}条` : '离线'; }
+  else if(n){ cls='pend'; txt = '待同步'+n; }
+  else if(S.lastSync){ txt='已同步'; }
+  el.className = 'sync-pill ' + cls;
+  el.querySelector('span').textContent = txt;
+}
+
+/* ---------- 数据访问 ---------- */
+const liveRecords = () => S.records.filter(r => !r.deleted_at);
+const liveMembers = () => S.members.filter(m => !m.deleted_at).sort((a,b)=>(a.sort||0)-(b.sort||0));
+const memberName = id => { const m = S.members.find(x=>x.id===id); return m ? m.name : '已移除成员'; };
+
+const volume = r => r.type==='strength' ? (r.weight||0)*(r.sets||0)*(r.reps||0) : 0;
+const mv = arr => arr.filter(r=>r.type==='strength').reduce((s,r)=>s+volume(r),0);
+const mins = arr => arr.filter(r=>r.type==='cardio').reduce((s,r)=>s+(r.minutes||0),0);
+function byDate(date, memberId){
+  return liveRecords().filter(r => r.date===date && (!memberId || r.member_id===memberId))
+    .sort((a,b)=>(b.ts||0)-(a.ts||0));
+}
+function fmtVol(v){ return v>=10000 ? (v/1000).toFixed(1)+'t' : Math.round(v)+''; }
+
+function memRow(id, name, sort, code){
+  return { id, family_code:(code||S.code), name, sort:(sort==null?Date.now():sort), deleted_at:null, updated_at:Date.now() };
+}
+function addRecord(o){
+  const r = Object.assign({ id:uid(), ts:Date.now(), deleted_at:null, updated_at:Date.now(), family_code:S.code }, o);
+  S.records.push(r);
+  S.dirtyR[r.id] = 1;
+  save(); scheduleSync();
+  return r;
+}
+
+/* ---------- 页面渲染 ---------- */
+const view = document.getElementById('view');
+
+function render(){
+  if((S.mode!=='cloud' && S.mode!=='local') || U.setupForce){ renderSetup(); return; }
+  document.getElementById('appHeader').style.display = '';
+  document.getElementById('tabbar').style.display = 'flex';
+  document.getElementById('curName').textContent = memberName(S.current);
+  const d = parse(U.date);
+  const isToday = U.date===ymd(new Date());
+  document.getElementById('subline').textContent = isToday ? '今天 · 一起练' : `${d.getMonth()+1}月${d.getDate()}日 · 补记录`;
+
+  if(U.tab==='log') renderLog();
+  else if(U.tab==='board') renderBoard();
+  else renderMe();
+
+  [...document.querySelectorAll('#tabbar button')].forEach(b=>b.classList.toggle('on', b.dataset.tab===U.tab));
+  updateSyncPill();
+}
+
+/* --- 初始化引导页 --- */
+function renderSetup(){
+  document.getElementById('appHeader').style.display = 'none';
+  document.getElementById('tabbar').style.display = 'none';
+  const mig = migrationSource();
+  const migN = mig ? (mig.v1 ? mig.records.length : S.records.length) : 0;
+  const joinHint = U.setupJoinHint ? `<div class="calc" style="color:#b4483f">${esc(U.setupJoinHint)}</div>` : '';
+  U.setupJoinHint = '';
+  view.innerHTML = `
+  <div class="setup-wrap"><div class="setup">
+    <div class="setup-logo">&#9650;</div>
+    <h1>家庭健身打卡</h1>
+    <p class="setup-tag">一家人各自记录 · 云端自动同步 · 免费</p>
+    <div class="card">
+      <div class="seg">
+        <button id="suSegC" class="${U.suAction==='create'?'on':''}" onclick="setSetup('create')">创建家庭</button>
+        <button id="suSegJ" class="${U.suAction==='join'?'on':''}" onclick="setSetup('join')">加入家庭</button>
+      </div>
+      <div id="suBoxC" style="display:${U.suAction==='create'?'':'none'}">
+        <div class="f" style="margin-bottom:12px">
+          <label>你的称呼（家里怎么叫你）</label>
+          <input id="suName" placeholder="例如：刘文清" maxlength="10">
+        </div>
+        ${migN ? `<label class="check"><input type="checkbox" id="suMig">把本机已有的 ${migN} 条记录一起带入</label>` : ''}
+        <button class="btn" id="suGoC" onclick="doCreate()">创建并进入</button>
+        <div class="calc" style="margin:12px 0 0">创建后会得到一个 6 位家庭码，发给家人就能一起用。</div>
+      </div>
+      <div id="suBoxJ" style="display:${U.suAction==='join'?'':'none'}">
+        <div class="f" style="margin-bottom:12px">
+          <label>家庭码（家人创建家庭后发给你）</label>
+          <input id="suCode" placeholder="6 位字母数字" maxlength="6" autocapitalize="off">
+        </div>
+        <div class="f" style="margin-bottom:12px">
+          <label>你的称呼</label>
+          <input id="suName2" placeholder="例如：老爸" maxlength="10">
+        </div>
+        ${joinHint}
+        <button class="btn" id="suGoJ" onclick="doJoin()">加入</button>
+      </div>
+    </div>
+    <button class="btn ghost" onclick="useLocal()">暂不接云端，先用本机记录</button>
+    <p class="setup-foot">数据存放在你自己的 Supabase 免费项目里，仅凭家庭码访问，不经过任何第三方服务器。</p>
+  </div></div>`;
+}
+function setSetup(a){
+  U.suAction = a;
+  const c = document.getElementById('suBoxC'), j = document.getElementById('suBoxJ');
+  if(!c) return;
+  c.style.display = a==='create' ? '' : 'none';
+  j.style.display = a==='join' ? '' : 'none';
+  document.getElementById('suSegC').classList.toggle('on', a==='create');
+  document.getElementById('suSegJ').classList.toggle('on', a==='join');
+}
+function showSetup(){ U.setupForce = true; U.suAction='create'; render(); }
+function useLocal(){
+  S.mode='local'; if(!S.current) S.current=S.me||'';
+  save(); U.setupForce=false; render(); toast('本机模式：数据只存在这台设备上');
+}
+
+/* --- 数据迁移源（旧原型 v1 / 本机模式数据） --- */
+function migrationSource(){
+  if(S.mode==='local' && (S.records.length || S.members.length)) return { v1:false };
+  try{
+    const v = JSON.parse(localStorage.getItem('familyfit.v1')||'null');
+    if(v && Array.isArray(v.members) && Array.isArray(v.records)) return { v1:true, members:v.members, records:v.records, current:v.current };
+  }catch(e){}
+  return null;
+}
+function buildMigration(code, meId){
+  const src = migrationSource();
+  if(!src) return null;
+  if(src.v1){
+    const map = {}; map[src.current || (src.members[0]&&src.members[0].id)] = meId;
+    const memRows = src.members.map((m,i)=>{
+      const id = map[m.id] || (map[m.id] = uid());
+      return { id, family_code:code, name:m.name, sort:i, deleted_at:null, updated_at:Date.now() };
+    });
+    const idmap = {};
+    src.members.forEach((m,i)=>{ idmap[m.id] = memRows[i].id; });
+    const recRows = src.records.map(r=>({
+      id:r.id, family_code:code, member_id:idmap[r.memberId] || meId,
+      date:r.date, type:r.type, name:r.name||'',
+      weight:(r.weight??null), sets:(r.sets??null), reps:(r.reps??null),
+      minutes:(r.minutes??null), distance:(r.distance??null), kg:(r.kg??null),
+      ts:(r.ts||Date.now()), deleted_at:null, updated_at:Date.now()
+    }));
+    return { memRows, recRows };
+  }
+  const memRows = S.members.map((m,i)=>Object.assign({}, m, { family_code:code, sort:(m.sort==null?i:m.sort) }));
+  const recRows = S.records.map(r=>Object.assign({}, r, { family_code:code }));
+  return { memRows, recRows };
+}
+
+async function doCreate(){
+  if(U.busy) return;
+  const name = (document.getElementById('suName').value||'').trim();
+  if(!name){ toast('先填一下你的称呼'); return; }
+  const migBox = document.getElementById('suMig');
+  const btn = document.getElementById('suGoC');
+  U.busy = true; btn.disabled = true; btn.textContent = '正在创建…';
+  const code = genCode(), meId = uid();
+  let memRows = [ memRow(meId, name, 0, code) ];
+  let recRows = [];
+  try{
+    if(migBox && migBox.checked){
+      const mig = buildMigration(code, meId);
+      if(mig){ memRows = mig.memRows; recRows = mig.recRows; }
+    }
+    await apiUpsert('families', [{ code }], code);
+    await apiUpsert('members', memRows, code);
+    if(recRows.length) await apiUpsert('records', recRows, code);
+    S.mode='cloud'; S.code=code; S.me=meId; S.current=meId;
+    S.members=memRows; S.records=recRows;
+    S.dirtyR={}; S.dirtyM={}; S.wm=0; S.lastSync=Date.now(); S.online=true;
+    save();
+    U.busy=false; U.setupForce=false; U.tab='log'; U.date=ymd(new Date());
+    startCloudLoop(); render(); syncNow();
+    toast('家庭已创建，家庭码 '+code+'（在"我的"里随时可查）');
+  }catch(e){
+    U.busy=false; btn.disabled=false; btn.textContent='创建并进入';
+    toast('创建失败：'+(e.message||'网络问题，请检查网络后重试'));
+  }
+}
+async function doJoin(){
+  if(U.busy) return;
+  const code = (document.getElementById('suCode').value||'').trim().toLowerCase();
+  const name = (document.getElementById('suName2').value||'').trim();
+  if(!code){ toast('填一下家人给你的家庭码'); return; }
+  if(!name){ toast('填一下你的称呼'); return; }
+  const btn = document.getElementById('suGoJ');
+  U.busy = true; btn.disabled = true; btn.textContent = '正在加入…';
+  try{
+    const { rows } = await apiGet('families', { select:'code' }, code);
+    if(!rows.length) throw new Error('家庭码不存在，请和家人核对');
+    const meId = uid();
+    const row = memRow(meId, name, Date.now(), code);
+    await apiUpsert('members', [row], code);
+    S.mode='cloud'; S.code=code; S.me=meId; S.current=meId;
+    S.members=[row]; S.records=[];
+    S.dirtyR={}; S.dirtyM={}; S.wm=0; S.lastSync=0; S.online=true;
+    save();
+    U.busy=false; U.setupForce=false; U.tab='log'; U.date=ymd(new Date());
+    startCloudLoop(); render(); syncNow();
+    toast('已加入，正在拉取全家记录');
+  }catch(e){
+    U.busy=false; btn.disabled=false; btn.textContent='加入';
+    if(String(e.message||'').indexOf('家庭码不存在')>=0){ U.setupJoinHint = '家庭码不存在，请核对后重试'; renderSetup(); }
+    toast('加入失败：'+(e.message||'网络问题'));
+  }
+}
+
+/* --- 记录页 --- */
+function renderLog(){
+  const list = byDate(U.date);
+  const mine = list.filter(r=>r.member_id===S.current);
+  const strengthN = mine.filter(r=>r.type==='strength').length;
+  const d = parse(U.date);
+
+  view.innerHTML = `
+    <div class="datebar">
+      <div class="d"><b>${d.getMonth()+1}月${d.getDate()}日</b>周${WD[(d.getDay()+6)%7]}${U.date===ymd(new Date())?' · 今天':''}</div>
+      <div class="nav-btns">
+        <button class="icon-btn" onclick="shiftDate(-1)">&#8249;</button>
+        <button class="icon-btn" onclick="shiftDate(0)">今</button>
+        <button class="icon-btn" onclick="shiftDate(1)">&#8250;</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat hl">
+        <div class="k">我的训练</div>
+        <div class="v">${strengthN}<small>组动作</small></div>
+      </div>
+      <div class="stat">
+        <div class="k">训练容量</div>
+        <div class="v">${fmtVol(mv(mine))}<small>kg</small></div>
+      </div>
+      <div class="stat">
+        <div class="k">有氧时长</div>
+        <div class="v">${mins(mine)}<small>min</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>记一笔</h2><span class="hint">记录人：${esc(memberName(S.current))}</span></div>
+      <div class="seg">
+        <button class="${U.type==='strength'?'on':''}" onclick="setType('strength')">力量</button>
+        <button class="${U.type==='cardio'?'on':''}" onclick="setType('cardio')">有氧</button>
+        <button class="${U.type==='weight'?'on':''}" onclick="setType('weight')">体重</button>
+      </div>
+      ${U.type==='strength' ? strengthForm() : U.type==='cardio' ? cardioForm() : weightForm()}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>当天明细</h2><span class="hint">${list.length} 条 · 全家</span></div>
+      ${list.length ? list.map(recRow).join('') : `<div class="empty"><div class="big">&#9675;</div>这天还没有记录</div>`}
+    </div>
+
+    <div style="height:6px"></div>
+  `;
+}
+function strengthForm(){
+  return `
+    <div class="chips">
+      ${EXERCISES.map(e=>`<button class="chip ${U.ex===e?'on':''}" onclick="setEx('${e}')">${e}</button>`).join('')}
+      <button class="chip ${!EXERCISES.includes(U.ex)?'on':''}" onclick="customEx()">自定义</button>
+    </div>
+    <div class="fields">
+      <div class="f"><label>重量 kg</label><input id="fWeight" type="number" inputmode="decimal" step="0.5" placeholder="0" oninput="calcVol()"></div>
+      <div class="f"><label>组数</label><input id="fSets" type="number" inputmode="numeric" placeholder="0" oninput="calcVol()"></div>
+      <div class="f"><label>次数/组</label><input id="fReps" type="number" inputmode="numeric" placeholder="0" oninput="calcVol()"></div>
+    </div>
+    <div class="calc" id="calcLine">训练容量 <b>0</b> kg（重量 × 组数 × 次数）</div>
+    <button class="btn" onclick="saveStrength()">保存记录</button>
+  `;
+}
+function cardioForm(){
+  return `
+    <div class="chips">
+      ${CARDIOS.map(c=>`<button class="chip ${U.cardio===c?'on':''}" onclick="setCardio('${c}')">${c}</button>`).join('')}
+    </div>
+    <div class="fields two">
+      <div class="f"><label>时长 分钟</label><input id="fMin" type="number" inputmode="numeric" placeholder="30"></div>
+      <div class="f"><label>距离 km（可空）</label><input id="fDist" type="number" inputmode="decimal" step="0.1" placeholder="—"></div>
+    </div>
+    <button class="btn" onclick="saveCardio()">保存记录</button>
+  `;
+}
+function weightForm(){
+  return `
+    <div class="fields one">
+      <div class="f"><label>体重 kg</label><input id="fKg" type="number" inputmode="decimal" step="0.1" placeholder="60.0"></div>
+    </div>
+    <div class="calc">建议固定在早晨空腹、同一台秤上测。</div>
+    <button class="btn" onclick="saveWeight()">保存记录</button>
+  `;
+}
+function recRow(r){
+  const isStr = r.type==='strength', isCar = r.type==='cardio';
+  const ic = isStr?'&#9632;':isCar?'&#9654;':'&#9675;';
+  const cls = isStr?'':isCar?'cardio':'weight';
+  let t1, t2;
+  if(isStr){
+    t1 = `${esc(r.name||'')} <span style="color:#6b8199;font-weight:400">${r.weight}kg × ${r.sets}组 × ${r.reps}次</span>`;
+    t2 = `容量 ${Math.round(volume(r))} kg`;
+  }else if(isCar){
+    t1 = esc(r.name||'');
+    t2 = `${r.minutes} 分钟${r.distance?` · ${r.distance} km`:''}`;
+  }else{
+    t1 = '体重';
+    t2 = `${r.kg} kg`;
+  }
+  return `
+    <div class="rec">
+      <div class="ic ${cls}">${ic}</div>
+      <div class="main">
+        <div class="t1">${t1}<span class="who">${esc(memberName(r.member_id))}</span></div>
+        <div class="t2">${t2}</div>
+      </div>
+      <button class="del" onclick="delRec('${r.id}')" title="删除">&#215;</button>
+    </div>`;
+}
+
+/* --- 看板页 --- */
+function renderBoard(){
+  const ws = weekStart(ymd(new Date()));
+  const days = Array.from({length:7},(_,i)=>addDays(ws,i));
+  const all = liveRecords();
+  const weekRecs = all.filter(r=>r.date>=ws && r.date<=addDays(ws,6));
+  const dayVols = days.map(d=>mv(weekRecs.filter(r=>r.date===d)));
+  const maxV = Math.max(...dayVols, 1);
+  const today = ymd(new Date());
+
+  const ranks = liveMembers().map(m=>{
+    const rs = weekRecs.filter(r=>r.member_id===m.id);
+    return { m, v:mv(rs), n:rs.filter(r=>r.type!=='weight').length, min:mins(rs) };
+  }).sort((a,b)=>b.v-a.v);
+  const maxR = Math.max(...ranks.map(x=>x.v), 1);
+
+  const totalVol = mv(weekRecs);
+  const totalMin = mins(weekRecs);
+  const activeDays = new Set(weekRecs.map(r=>r.date)).size;
+
+  view.innerHTML = `
+    <div class="stats">
+      <div class="stat hl"><div class="k">本周全家容量</div><div class="v">${fmtVol(totalVol)}<small>kg</small></div></div>
+      <div class="stat"><div class="k">有氧合计</div><div class="v">${totalMin}<small>min</small></div></div>
+      <div class="stat"><div class="k">活跃天数</div><div class="v">${activeDays}<small>/7</small></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>本周容量趋势</h2><span class="hint">${ws.slice(5).replace('-','/')} 起</span></div>
+      <div class="chart">
+        ${days.map((d,i)=>{
+          const v = dayVols[i];
+          const h = v>0 ? Math.max(6, Math.round(v/maxV*100)) : 2;
+          return `<div class="bar-wrap">
+            <div class="bar-v">${v>0?fmtVol(v):'0'}</div>
+            <div class="bar ${v>0?'has':''} ${d===today?'today':''}" style="height:${h}%"></div>
+            <div class="bar-x ${d===today?'on':''}">${WD[i]}</div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>家人排行</h2><span class="hint">按本周容量</span></div>
+      ${ranks.length ? ranks.map((x,i)=>`
+        <div class="rank">
+          <div class="no ${i===0?'top':''}">${i+1}</div>
+          <div style="flex:1">
+            <div style="display:flex;align-items:baseline;justify-content:space-between">
+              <div class="nm">${esc(x.m.name)}<small>${x.n} 次训练${x.min?` · ${x.min}min`:''}</small></div>
+              <div class="val">${fmtVol(x.v)}<small>kg</small></div>
+            </div>
+            <div class="track"><i style="width:${x.v?Math.max(4,Math.round(x.v/maxR*100)):0}%"></i></div>
+          </div>
+        </div>`).join('') : `<div class="empty">还没有家庭成员</div>`}
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>打卡日历</h2><span class="hint">近 14 天</span></div>
+      <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px">
+        ${Array.from({length:14},(_,i)=>{
+          const d = addDays(ymd(new Date()), -(13-i));
+          const has = all.some(r=>r.date===d);
+          return `<div title="${d}" style="width:100%;aspect-ratio:1;border-radius:9px;display:grid;place-items:center;font-size:10px;${has?'background:linear-gradient(160deg,#4a95e6,#1d6fd0);color:#fff;font-weight:600':'background:#eef4fb;color:#9aabbd'}">${d.slice(8)}</div>`;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 我的页 --- */
+function renderMe(){
+  const isCloud = S.mode==='cloud';
+  const lastT = S.lastSync ? new Date(S.lastSync) : null;
+  const lastStr = lastT ? `${pad(lastT.getHours())}:${pad(lastT.getMinutes())}` : '—';
+  const n = pendingCount();
+
+  view.innerHTML = `
+    ${isCloud ? `
+    <div class="sync">
+      <div class="dot ${S.online&&!n?'ok':''}"></div>
+      <div class="txt">
+        <b>云端同步已开启</b>
+        上次同步 ${lastStr}${n?` · 还有 ${n} 条待同步`:''}。家人记录会自动汇到这里；联网时每 90 秒自动同步一次。
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>家庭</h2><span class="hint">把家庭码发给家人即可加入</span></div>
+      <div class="row">
+        <div class="lbl">家庭码<div class="bigcode">${esc(S.code)}</div></div>
+        <span class="act" onclick="copyText('${esc(S.code)}')">复制</span>
+      </div>
+      <div class="row">
+        <div class="lbl">同步状态<small>${n?`${n} 条待同步`:'全部已同步'} · ${S.online?'在线':'当前离线'}</small></div>
+        <span class="act" onclick="syncNow()">立即同步</span>
+      </div>
+      <div class="row">
+        <div class="lbl">分享给家人<small>复制链接 + 加入步骤，发到微信</small></div>
+        <span class="act" onclick="shareFamily()">复制</span>
+      </div>
+      <div class="row">
+        <div class="lbl">退出家庭<small>清除本机数据，云端保留，重新加入可恢复</small></div>
+        <span class="act red" onclick="clearDevice()">退出</span>
+      </div>
+    </div>` : `
+    <div class="sync">
+      <div class="dot"></div>
+      <div class="txt">
+        <b>当前为本机模式</b>
+        数据只存在这台设备的浏览器里，换手机或清缓存会丢。接上免费云端后，家人各自记录、自动汇总。
+      </div>
+    </div>
+    <div class="card">
+      <button class="btn" onclick="showSetup()">接上云端（免费）</button>
+    </div>`}
+
+    <div class="card">
+      <div class="card-title"><h2>家庭成员</h2><span class="hint">${liveMembers().length} 人</span></div>
+      ${liveMembers().map(m=>`
+        <div class="row">
+          <div class="lbl">${esc(m.name)}${m.id===S.current?' <small style="display:inline;color:#1d6fd0">记录人</small>':''}</div>
+          <div>
+            ${m.id!==S.current?`<span class="act" onclick="switchMember('${m.id}')">切换</span>`:''}
+            ${liveMembers().length>1?`<span class="act red" style="margin-left:12px" onclick="delMember('${m.id}')">移除</span>`:''}
+          </div>
+        </div>`).join('')}
+      <button class="btn ghost" style="margin-top:12px" onclick="addMember()">+ 添加成员</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>数据</h2><span class="hint">共 ${liveRecords().length} 条</span></div>
+      <div class="row"><div class="lbl">导出备份<small>JSON，可再导入</small></div><span class="act" onclick="exportJson()">导出</span></div>
+      <div class="row"><div class="lbl">导出表格<small>CSV，Excel 可打开</small></div><span class="act" onclick="exportCsv()">导出</span></div>
+      <div class="row"><div class="lbl">导入备份<small>选择之前导出的 JSON，会推送到云端</small></div><span class="act" onclick="importJson()">导入</span></div>
+      <div class="row">
+        <div class="lbl">${isCloud?'清空云端全部记录':'清空所有记录'}<small>${isCloud?'全家所有设备都会消失，不可恢复':'仅清空本机，不可恢复'}</small></div>
+        <span class="act red" onclick="clearAll()">清空</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>关于</h2></div>
+      <div class="row"><div class="lbl">版本<small>云端同步版 · 单文件</small></div><span style="color:#9aabbd;font-size:12px">v0.2</span></div>
+      <div class="row"><div class="lbl">用法<small>${isCloud?'安卓 Chrome 添加到主屏幕，离线也能记录':'部署到云端后可全家共用'}</small></div></div>
+    </div>
+  `;
+}
+
+/* ---------- 交互动作 ---------- */
+function setTab(t){ U.tab=t; render(); window.scrollTo(0,0); }
+function shiftDate(n){
+  if(n===0) U.date = ymd(new Date());
+  else U.date = addDays(U.date, n);
+  render();
+}
+function setType(t){ U.type=t; render(); }
+function setEx(e){ U.ex=e; render(); }
+function setCardio(c){ U.cardio=c; render(); }
+function customEx(){
+  const v = prompt('动作名称', U.ex);
+  if(v && v.trim()){ U.ex = v.trim(); render(); }
+}
+function calcVol(){
+  const w=+document.getElementById('fWeight').value||0;
+  const s=+document.getElementById('fSets').value||0;
+  const r=+document.getElementById('fReps').value||0;
+  const el=document.getElementById('calcLine');
+  if(el) el.innerHTML = `训练容量 <b>${Math.round(w*s*r)}</b> kg（重量 × 组数 × 次数）`;
+}
+function saveStrength(){
+  const w=+document.getElementById('fWeight').value;
+  const s=+document.getElementById('fSets').value;
+  const r=+document.getElementById('fReps').value;
+  if(!w||!s||!r){ toast('重量、组数、次数都要填'); return; }
+  const rec = addRecord({ member_id:S.current, date:U.date, type:'strength',
+    name:U.ex, weight:w, sets:s, reps:r, minutes:null, distance:null, kg:null });
+  render(); toast(`已记录 ${rec.name} · ${Math.round(volume(rec))} kg`);
+}
+function saveCardio(){
+  const m=+document.getElementById('fMin').value;
+  const d=document.getElementById('fDist').value;
+  if(!m){ toast('填一下时长'); return; }
+  const rec = addRecord({ member_id:S.current, date:U.date, type:'cardio',
+    name:U.cardio, minutes:m, distance:(d?+d:null), weight:null, sets:null, reps:null, kg:null });
+  render(); toast(`已记录 ${rec.name} ${m} 分钟`);
+}
+function saveWeight(){
+  const kg=+document.getElementById('fKg').value;
+  if(!kg){ toast('填一下体重'); return; }
+  addRecord({ member_id:S.current, date:U.date, type:'weight', name:'体重', kg,
+    weight:null, sets:null, reps:null, minutes:null, distance:null });
+  render(); toast(`已记录体重 ${kg} kg`);
+}
+function delRec(id){
+  const r = S.records.find(x=>x.id===id);
+  if(!r) return;
+  if(!confirm('删除这条记录？')) return;
+  r.deleted_at = Date.now(); r.updated_at = Date.now();
+  S.dirtyR[id] = 1;
+  save(); scheduleSync(); render(); toast('已删除');
+}
+function switchMember(id){
+  S.current = id; save(); toast('已切换到 '+memberName(id)); render();
+}
+function addMember(){
+  const v = prompt('成员名字（如：老爸、姐姐）');
+  if(!v || !v.trim()) return;
+  const m = memRow(uid(), v.trim(), Date.now());
+  S.members.push(m); S.dirtyM[m.id] = 1;
+  save(); scheduleSync(); render(); toast('已添加 '+v.trim());
+}
+function delMember(id){
+  if(!confirm(`移除成员「${memberName(id)}」？ TA 的历史记录会保留。`)) return;
+  const m = S.members.find(x=>x.id===id);
+  if(!m) return;
+  m.deleted_at = Date.now(); m.updated_at = Date.now();
+  S.dirtyM[id] = 1;
+  if(S.current===id) S.current = S.me || (liveMembers()[0]&&liveMembers()[0].id) || '';
+  save(); scheduleSync(); render();
+}
+function clearAll(){
+  const live = liveRecords();
+  if(!live.length){ toast('没有记录可清'); return; }
+  if(!confirm(`清空全部 ${live.length} 条记录？${S.mode==='cloud'?'全家所有设备上都会消失，':''}不可恢复。`)) return;
+  if(!confirm('再次确认：真的要清空？')) return;
+  if(S.mode==='cloud'){
+    const now = Date.now();
+    live.forEach(r=>{ r.deleted_at=now; r.updated_at=now; S.dirtyR[r.id]=1; });
+    save(); scheduleSync(200); render(); toast('已清空，正在同步到云端');
+  }else{
+    S.records = []; save(); render(); toast('已清空');
+  }
+}
+function clearDevice(){
+  if(!confirm('退出家庭并清除本机数据？云端数据保留，重新加入可恢复。')) return;
+  try{ localStorage.removeItem(LSK); }catch(e){}
+  location.reload();
+}
+
+/* ---------- 复制 / 分享 ---------- */
+function fallbackCopy(t){
+  const ta=document.createElement('textarea');
+  ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+  document.body.appendChild(ta); ta.select();
+  let ok=false;
+  try{ ok=document.execCommand('copy'); }catch(e){}
+  ta.remove();
+  toast(ok?'已复制':'复制失败，请长按文字手动复制');
+}
+function copyText(t){
+  if(navigator.clipboard && navigator.clipboard.writeText && location.protocol==='https:'){
+    navigator.clipboard.writeText(t).then(()=>toast('已复制'),()=>fallbackCopy(t));
+  }else fallbackCopy(t);
+}
+function shareFamily(){
+  const url = (location.origin && location.origin!=='null') ? location.origin+location.pathname : '';
+  const txt =
+`【家庭健身打卡】
+① 用手机 Chrome 浏览器打开这个链接：
+${url||'（链接以家人发你的为准）'}
+② 打开后选"加入家庭"，输入家庭码：${S.code}
+③ 点浏览器菜单 →"添加到主屏幕"，以后从桌面图标进
+联网自动同步，离线也能记录`;
+  copyText(txt);
+}
+
+/* ---------- 导出 / 导入 ---------- */
+function download(name, text, mime){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([text],{type:mime}));
+  a.download=name; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 1500);
+}
+function exportJson(){
+  download(`家庭健身备份_${ymd(new Date())}.json`,
+    JSON.stringify({ code:S.code, members:S.members, records:S.records }, null, 2), 'application/json');
+  toast('备份已导出');
+}
+function exportCsv(){
+  const head = ['日期','成员','类型','项目','重量kg','组数','次数','时长min','距离km','体重kg','容量kg'];
+  const rows = liveRecords().slice().sort((a,b)=>a.date<b.date?-1:1).map(r=>[
+    r.date, memberName(r.member_id),
+    r.type==='strength'?'力量':r.type==='cardio'?'有氧':'体重',
+    r.name||'', r.weight??'', r.sets??'', r.reps??'', r.minutes??'', r.distance??'', r.kg??'',
+    r.type==='strength'?Math.round(volume(r)):''
+  ]);
+  const csv = '\uFEFF'+[head,...rows].map(a=>a.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  download(`家庭健身记录_${ymd(new Date())}.csv`, csv, 'text/csv');
+  toast('CSV 已导出');
+}
+function importJson(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='.json,application/json';
+  inp.onchange=()=>{
+    const f=inp.files[0]; if(!f) return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{
+        const d=JSON.parse(rd.result);
+        if(!Array.isArray(d.members)||!Array.isArray(d.records)) throw 0;
+        S.members=d.members; S.records=d.records;
+        S.dirtyR={}; S.dirtyM={};
+        d.records.forEach(r=>S.dirtyR[r.id]=1);
+        d.members.forEach(m=>S.dirtyM[m.id]=1);
+        if(!S.current) S.current=S.me||'';
+        save(); scheduleSync(300); render(); toast('导入成功，正在同步');
+      }catch(e){ toast('文件格式不对'); }
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+}
+
+/* ---------- 成员切换面板 ---------- */
+const mask=document.getElementById('mask'), sheet=document.getElementById('sheet');
+document.getElementById('memberBtn').onclick=()=>{
+  const list=liveMembers();
+  sheet.innerHTML = `<h3>切换记录人</h3>` +
+    (list.length ? list.map(m=>`<div class="row"><div class="lbl">${esc(m.name)}</div>
+      <span class="act" onclick="pickMember('${m.id}')">${m.id===S.current?'当前':'选择'}</span></div>`).join('')
+      : `<div class="empty">还没有成员，去"我的"添加</div>`) +
+    `<button class="btn ghost" style="margin-top:14px" onclick="addMemberInSheet()">+ 添加成员</button>`;
+  mask.classList.add('show'); sheet.classList.add('show');
+};
+function closeSheet(){ mask.classList.remove('show'); sheet.classList.remove('show'); }
+mask.onclick=closeSheet;
+function pickMember(id){ closeSheet(); switchMember(id); }
+function addMemberInSheet(){
+  const v = prompt('成员名字（如：老爸、姐姐）');
+  if(!v||!v.trim()) return;
+  const m = memRow(uid(), v.trim(), Date.now());
+  S.members.push(m); S.dirtyM[m.id]=1;
+  save(); scheduleSync(); closeSheet(); render(); toast('已添加 '+v.trim());
+}
+
+/* ---------- 底部导航 / toast ---------- */
+document.getElementById('tabbar').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  setTab(b.dataset.tab);
+});
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'), 2200);
+}
+
+/* ---------- 启动 ---------- */
+render();
+if(S.mode==='cloud'){ startCloudLoop(); syncNow(); }
+if('serviceWorker' in navigator && location.protocol==='https:'){
+  window.addEventListener('load', ()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
